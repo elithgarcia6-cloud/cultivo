@@ -255,7 +255,7 @@ class ReporteResumenPDFAPIView(APIView):
         for f in filas:
             costo_kg_txt = f"${f['costo_por_kg']:.2f}" if f["costo_por_kg"] is not None else "---"
             tabla_datos.append([
-                f"{f['nombre_tipo']} ({f['ubicacion_torre']})",
+                f"{f['nombre_tipo']} ({f['ubiccion_torre']})",
                 f["estado"],
                 f"{f['litros_agua']:.2f} L",
                 f"${f['gastos']:.2f}",
