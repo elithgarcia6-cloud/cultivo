@@ -142,147 +142,147 @@ class GastoViewSet(viewsets.ModelViewSet):
 
 def construir_resumen_cultivos(params):
     cultivo_id = params.get("cultivo")
-    estado=params.get("estado")
-    fecha_inicio=params.get("fecha inicio")
-    fecha_fin=params.get("fecha_fin")
+    estado = params.get("estado")
+    fecha_inicio = params.get("fecha_inicio")
+    fecha_fin = params.get("fecha_fin")
 
-    cultivos_qs= Cultivos.objects.all().order_by("-id_cultivos")
+    cultivos_qs = Cultivos.objects.all().order_by("-id_cultivos")
 
-    if cultivos_qs:
-        cultivos_qs=cultivos_qs.filter(id_cultivos=cultivo_id)
+    if cultivo_id:
+        cultivos_qs = cultivos_qs.filter(id_cultivos=cultivo_id)
     if estado:
-        cultivos_qs=cultivos_qs.filter(estado=estado)
-    
-    filas=[]
-    totales={
-        "litros_agua": Decimal("0.000"),
+        cultivos_qs = cultivos_qs.filter(estado=estado)
+
+    filas = []
+    totales = {
+        "litros_agua" : Decimal("0.00"),
         "gastos": Decimal("0.00"),
-        "preoduccion_kg":Decimal("0.00"),
-    }
+        "produccion_kg": Decimal("0.00"),
+    }    
     for c in cultivos_qs:
-        riegos_qs= RegistrosRiego.objects.filter(cultivos=c)
-        gastos_qs=Gasto.objects.filter(cultivo=c)
-        cosechas_qs= Cosechas.objects.filter(cultivo=c)
+        riegos_qs = RegistrosRiego.objects.filter(cultivos=c)
+        gastos_qs = Gastos.objects.filter(cultivo=c)
+        cosechas_qs = Cosechas.objects.filter(cultivo=c)
 
         if fecha_inicio:
-            riegos_qs=riegos_qs.filter(fecha__hora__date__gte=fecha_inicio)
-            gastos_qs=gastos_qs.filter(fecha__gasto__gte=fecha_inicio)
-            cosechas_qs=cosechas_qs.filter(fecha__cosecha__get=fecha_inicio)
-            
-        if fecha_fin:
-            riegos_qs=riegos_qs.filter(fecha__hora__date__gte=fecha_fin)
-            gastos_qs=gastos_qs.filter(fecha__gasto__gte=fecha_fin)
-            cosechas_qs=cosechas_qs.filter(fecha__cosecha__get=fecha_fin)
+            riegos_qs = riegos_qs.filter(fecha_hora__date__gte=fecha_inicio)
+            gastos_qs = gastos_qs.filter(fecha_gasto__gte=fecha_inicio)
+            cosechas_qs = cosechas_qs.filter(fecha_cosecha__gte=fecha_inicio)
 
-        litros=riegos_qs.aggregate(
-            total=Coalesce(Sum("litros_agua"), Decimal("0.000"))
+        if fecha_fin:
+            riegos_qs = riegos_qs.filter(fecha_hora__date__lte=fecha_fin)
+            gastos_qs = gastos_qs.filter(fecha_gasto__lte=fecha_fin)
+            cosechas_qs = cosechas_qs.filter(fecha_cosecha__lte=fecha_fin)
+
+        litros = riegos_qs.aggregate(
+            total=Coalesce(Sum("litros_agua"), Decimal("0.00"))
         )["total"]
-        gasto_total=gastos_qs.aggregate(
+        gasto_total= gastos_qs.aggregate(
             total=Coalesce(Sum("monto"), Decimal("0.00"))
         )["total"]
-        kilos=cosechas_qs.aggregate(
-            total=Coalesce(Sum("peso_total_kg"), Decimal("0.00"))
+        kilos = cosechas_qs.aggregate(
+            total=Coalesce(Sum("peso_total_Kg"), Decimal("0.00"))
         )["total"]
 
-        costos_por_kg=(gasto_total/kilos). quantize(Decimal("0.00")) if kilos > 0 else None
-        
+        costo_por_kg = (gasto_total / kilos).quantize(Decimal("0.01")) if kilos > 0 else None
+
         filas.append({
-            "id_cultivo":c.id_cultivos,
+            "id_cultivos": c.id_cultivos,
             "nombre_tipo": c.nombre_tipo,
             "ubicacion_torre": c.ubicacion_torre,
-            "estado": c.estado or "sin estado",
-            "fecha_siembra":str(c.fecha_siembra),
-            "litros_agua":float(litros),
+            "estado": c.estado or "Sin estado",
+            "fecha_siembra": str(c.fecha_siembra),
+            "litros_agua": float(litros),
             "gastos": float(gasto_total),
-            "preoduccion_kg": float(kilos),
-            "costos_por_kg":float(costos_por_kg)if costos_por_kg is not None else None,
+            "produccion_kg": float(kilos),
+            "costo_por_kg": float(costo_por_kg) if costo_por_kg is not None else None,
         })
 
-        totales["litros_agua"]+-litros
-        totales["gastos"]+- gasto_total
-        totales["preoduccion_kg"]+-kilos
+        totales["litros_agua"]+= litros
+        totales["gastos"]+= gasto_total
+        totales["produccion_kg"]+= kilos
 
     return{
         "resumen": filas,
-        "totales":{
+        "totales": {
             "litros_agua": float(totales["litros_agua"]),
-            "gastos":float(totales["gastos"]),
-            "produccion_kg": float(totales["preoduccion_kg"])
+            "gastos": float(totales["gastos"]),
+            "produccion_kg": float(totales["produccion_kg"]),
         },
     }
-class ResumenCultivosAPIView (APIView):
-    permission_classes=[AllowAny]
+
+class ResumenCultivosAPIView(APIView):
+    permission_classes = [AllowAny]
 
     def get(self, request):
-        data=construir_resumen_cultivos(request.GET)
-        return Response(data,status=status.HTTP_200_OK)
+        data = construir_resumen_cultivos(request.GET)
+        return Response(data, status=status.HTTP_200_OK)
 
 class ReporteResumenPDFAPIView(APIView):
-    permission_classes= [AllowAny]
+    permission_classes =[AllowAny]
 
     def get(self,request):
-        data=construir_resumen_cultivos(request.GET)
-        filas=data["resumen"]
+        data= construir_resumen_cultivos(request.GET)
+        filas= data["resumen"]
         totales=data["totales"]
 
-        buffer=io.BytesIO()
-        doc=SimpleDocTemplate(buffer,pagesize= letter)
-        elementos=[]
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize= letter)
+        elementos = []
 
-        styles=getSampleStyleSheet()
-        titulo=ParagraphStyle(
+        styles = getSampleStyleSheet()
+        titulo = ParagraphStyle(
             "TituloReporte",
-            parent=styles["Heading1"],
+            parent= styles["Heading1"],
             fontSize=16,
             textColor=colors.HexColor("#198754"),
             spaceAfter=6,
         )
 
-        elementos.append(Paragraph("Reporte Integral de Cultivos(Riego,Gastos y Producción)", titulo))
+        elementos.append(Paragraph("Reporte Integral de Cultivos (Riego, Gastos y Producción)", titulo))
         elementos.append(
             Paragraph(
-                f"Filtros - Torre/Cultivo: {request.GET.get('cultivo') or 'Todos'} | "
-                f"Estado: {request.GET.get ('estado') or 'Todos'} |"
-                f"Rango: {request.GET.get('fecha_inicial') or 'Inicio'}a {request.GET.get('fecha fin') or 'hoy'}",
+                f"Filtros - Torre/Cultivo: {request.GET.get('cultivo') or 'Todos'} |"
+                f"Estado: {request.GET.get('fecha_inicio') or 'Inicio'} a {request.GET.get('fecha_fin') or 'Hoy'}",
                 styles["Normal"],
             )
         )
         elementos.append(Spacer(1,12))
 
-        encabezados= ["Cultivo / Torre", "Estado", "Riego (l)", "Gastos ($)", "Cosechas (kg)", "$/kg"]
-        tabla_datos=[encabezados]
+        encabezados = ["Cultivo / Torre", "Estado", "Riego (L)", "Gastos ($)", "Cosecha (Kg)", "$ / Kg"]
+        tabla_datos = [encabezados]
 
         for f in filas:
-            costo_kg_txt=f"${f['costos_por_kg']:.2f}" if f ["costo_pot_kg"] is not None else "---"
-            tabla_datos.append({
+            costo_kg_txt = f"${f['costo_por_kg']:.2f}" if f["costo_por_kg"] is not None else "---"
+            tabla_datos.append([
                 f"{f['nombre_tipo']} ({f['ubicacion_torre']})",
                 f["estado"],
                 f"{f['litros_agua']:.2f} L",
                 f"${f['gastos']:.2f}",
-                f"{f['produccion_kg']:.2f} kg",
+                f"{f['produccion_kg']:.2f} Kg",
                 costo_kg_txt,
-            })
+            ])
         tabla_datos.append([
-            "TOTALES",
-            "",
-            f"{totales['litros_agua']:.2f} L",
-            f"${totales['gastos']:.2f}",
-            f"{totales['produccion_kg']:.2f} kg",
-            "",
-        ])
-        Tabla=Table(tabla_datos,colWidths=[155,75,70,75,75,60])
-        Tabla.setStyle(TableStyle([
-            ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#198754")),
-            ("TEXTCOLOR", (0,0),(-1,0), colors.whitesmoke),
-            ("FONTNAME",(0,0), (-1,0), "Helvetica-Bold"),
-            ("FONTSIZE",(0,0),(-1,-1), 8.5),
-            ("ALIGN", (2,1),(-1,-1), "RIGHT"),
-            ("ALIGN",(1,1), (1,-1), "CENTER"),
-            ("GRID", (0,0),(-1,-1), 0.5,colors.gray),
-            ("BACKGROUND",(0,-1), (-1,-1),colors.HexColor("#e9ecef")),
-            ("FONTNAME", (0,-1),(-1,-1), "Helvetica-Bold"),
-        ]))
-        elementos.append(Tabla)
+                "TOTALES",
+                "",
+                f"{totales['litros_agua']:.2f} L",
+                f"${totales['gastos']:.2f}",
+                f"{totales['produccion_kg']:.2f} Kg",
+                "",
+            ])
+        tabla = Table(tabla_datos, colWidths=[155,75,70,75,75,60])
+        tabla.setStyle(TableStyle([
+                ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#198754")),
+                ("TEXTCOLOR", (0,0), (-1,0), colors.whitesmoke),
+                ("FRONTNAME", (0,0), (-1,0), "Helvetica-Bold"),
+                ("FONTSIZE", (0,0), (-1,0), 8.5),
+                ("ALIGN", (2,1), (-1,-1), "RIGHT"),
+                ("ALIGN", (1,1), (1,-1), "CENTER"),
+                ("GRID", (0,0), (-1,-1), 0.5, colors.gray),
+                ("BACKGROUND", (0,-1), (-1,-1), colors.HexColor("#e9ecef")),
+                ("FONTNAME", (0,-1), (-1,-1), "Helvetica-Bold"),
+            ]))
+        elementos.append(tabla)
         doc.build(elementos)
 
         buffer.seek(0)
