@@ -181,7 +181,7 @@ def construir_resumen_cultivos(params):
             total=Coalesce(Sum("monto"), Decimal("0.00"))
         )["total"]
         kilos = cosechas_qs.aggregate(
-            total=Coalesce(Sum("peso_total_Kg"), Decimal("0.00"))
+            total=Coalesce(Sum("peso_total"), Decimal("0.00"))
         )["total"]
 
         costo_por_kg = (gasto_total / kilos).quantize(Decimal("0.01")) if kilos > 0 else None
