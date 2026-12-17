@@ -161,7 +161,7 @@ def construir_resumen_cultivos(params):
     }    
     for c in cultivos_qs:
         riegos_qs = RegistrosRiego.objects.filter(cultivos=c)
-        gastos_qs = Gastos.objects.filter(cultivo=c)
+        gastos_qs = Gasto.objects.filter(cultivo=c)
         cosechas_qs = Cosechas.objects.filter(cultivo=c)
 
         if fecha_inicio:
