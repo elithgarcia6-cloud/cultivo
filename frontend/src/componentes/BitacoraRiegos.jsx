@@ -41,7 +41,7 @@ export default function BitacoraRiegos() {
         fecha_riego: '',
         cantidad_agua_litros: '',
         solucion_nutritiva: '',
-        obsevaciones: ''
+        obcevaciones: ''
     });
 
     const handleChange = (e) => {
@@ -72,7 +72,7 @@ export default function BitacoraRiegos() {
             const mensajeError = errorData
                 ? Object.entries(errorData).map(([key, val]) => `${key}: ${val}`).join(' | ')
                 : 'Revisa los campos del formulario.';
-            //console.error('Error al registrar el riego:', error);
+            console.error('Error al registrar el riego:', error);
             setMensaje({ tipo: 'danger', texto: 'Error al registrar el riego. Revisa los campos' });
         }
     }

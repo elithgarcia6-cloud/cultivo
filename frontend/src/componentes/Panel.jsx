@@ -10,9 +10,9 @@ export default function Panel() {
 
     const [formData, setFormData] = useState({
         nombre_tipo: '',
-        ubicacion_torre: '',
+        ubiccion_torre: '',
         fecha_siembra: '',
-        fecha_cosecha: '',
+        fecha_estimada_cosecha: '',
         estado: '',
         usuario: null
     });
@@ -26,7 +26,7 @@ export default function Panel() {
             return;
         }
         const userObj = JSON.parse(usuarioGuardado);
-        setFormData((prev) => ({ ...prev, usuario: userObj.id }));
+        setFormData((prev) => ({ ...prev, usuarios: userObj.id }));
         obtenerCultivos();
     }, [navigate]);
 
@@ -52,14 +52,13 @@ export default function Panel() {
         e.preventDefault();
         setMensaje({ tipo: '', texto: '' });
         const usuarioGuardado = JSON.parse(sessionStorage.getItem('usuario') || '{}');
-        const idUsuario = formData.usuario || usuarioGuardado.id_usuarios;
-        //console.log(usuarioGuardado);
+        const idUsuario = formData.usuarios || usuarioGuardado.id_usuarios;
         if (!idUsuario) {
             setMensaje({ tipo: 'danger', texto: 'Error de sesión: No se encontró el ID de usuario. Vuelve a iniciar sesión.' });
             return;
         }
         const datosEnvio = {
-            ...formData, usuario: idUsuario, fecha_estimado_cosecha: formData.fecha_estimado_cosecha === '' ? null : formData.fecha_estimado_cosecha
+            ...formData, usuarios: idUsuario, fecha_estimado_cosecha: formData.fecha_estimado_cosecha === '' ? null : formData.fecha_estimado_cosecha
         };
         try {
             if (editandoId) {
@@ -83,11 +82,11 @@ export default function Panel() {
         setEditadoId(cultivo.id_cultivos);
         setFormData({
             nombre_tipo: cultivo.nombre_tipo,
-            ubicacion_torre: cultivo.ubicacion_torre,
+            ubiccion_torre: cultivo.ubicacion_torre,
             fecha_siembra: cultivo.fecha_siembra,
-            fecha_cosecha: cultivo.fecha_cosecha,
+            fecha_estimada_cosecha: cultivo.fecha_estimada_cosecha,
             estado: cultivo.estado || 'En Crecimiento',
-            usuario: cultivo.usuario
+            usuarios: cultivo.usuario
         });
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -98,9 +97,9 @@ export default function Panel() {
         setFormData({
             nombre_tipo: '',
             fecha_siembra: '',
-            fecha_cosecha: '',
+            fecha_estimada_cosecha: '',
             estado: '',
-            usuario: usuarioGuardado.id || null
+            usuarios: usuarioGuardado.id || null
         });
     };
 
@@ -157,7 +156,7 @@ export default function Panel() {
                                     </div>
                                     <div className="mb-3">
                                         <label className="form-label fw-semibold">Estimación de Cosecha</label>
-                                        <input className="form-control" type="date" name="fecha_estimado_cosecha" value={formData.fecha_estimado_cosecha} onChange={handleChange} />
+                                        <input className="form-control" type="date" name="fecha_estimada_cosecha" value={formData.fecha_estimada_cosecha} onChange={handleChange} />
                                     </div>
                                     <div className="mb-4">
                                         <label className="form-label fw-semibold">Estado del Cultivio </label>

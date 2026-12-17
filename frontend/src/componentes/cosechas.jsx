@@ -18,7 +18,7 @@ export default function Cosechas() {
         fecha_cosecha: '',
         peso_total: '',
         calidad: '',
-        obcevaciones: '',
+        obcervaciones: '',
     });
     useEffect(() => {
         const usuarioGuardado = sessionStorage.getItem('usuario');
@@ -61,7 +61,7 @@ export default function Cosechas() {
             await conexion.post('cosechas/', formData);
             const datosparaactualizar = {
                 nombre_tipo: cultivoACosechar.nombre_tipo,
-                ubicacion_torre: cultivoACosechar.ubicacion_torre,
+                ubiccion_torre: cultivoACosechar.ubiccion_torre,
                 fecha_siembra: cultivoACosechar.fecha_siembra,
                 fecha_estimadad_cosecha: cultivoACosechar.fecha_estimadad_cosecha || null,
                 estado:'Cosechado',
@@ -75,7 +75,7 @@ export default function Cosechas() {
                 fecha_cosecha: '',
                 peso_total: '',
                 calidad: '',
-                observaciones: ''
+                obcervaciones: ''
             });
             obtenerDatos();
         } catch (error) {
@@ -133,7 +133,7 @@ export default function Cosechas() {
                                         <option value="" disabled hidden>-- Selecciona un Cultivo --</option>
                                         {cultivosDisponibles.map((c) => (
                                             <option key={c.id_cultivos} value={c.id_cultivos}>
-                                                {c.nombre_tipo} - {c.ubicacion_torre}
+                                                {c.nombre_tipo} - {c.ubiccion_torre}
                                             </option>
                                         ))}
                                     </select>
@@ -161,7 +161,7 @@ export default function Cosechas() {
                                 </div>
                                 <div className="mb-3">
                                     <label className="form-label fw-semibold">Obserevaciones</label>
-                                    <textarea className="form-control" name="observaciones" row="2" value={formData.observaciones} onChange={handleChange} placeholder="Comentarios sobre el ciclo..."></textarea>
+                                    <textarea className="form-control" name="obcervaciones" row="2" value={formData.obcervaciones} onChange={handleChange} placeholder="Comentarios sobre el ciclo..."></textarea>
                                 </div>
                                 <div className="d-grid">
                                     <button type="submit" className="btn btn-success fw-bold">
