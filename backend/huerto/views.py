@@ -189,7 +189,7 @@ def construir_resumen_cultivos(params):
         filas.append({
             "id_cultivos": c.id_cultivos,
             "nombre_tipo": c.nombre_tipo,
-            "ubicacion_torre": c.ubicacion_torre,
+            "ubiccion_torre": c.ubiccion_torre,
             "estado": c.estado or "Sin estado",
             "fecha_siembra": str(c.fecha_siembra),
             "litros_agua": float(litros),
